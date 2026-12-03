@@ -26,11 +26,11 @@
   "author": "bingjiang0611",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bingjiang0611/scry.git",
+    "url": "git+https://github.com/bingjiang0611/scry-turn-recorder.git",
     "directory": "packages/turn-recorder-cli"
   },
   "bugs": {
-    "url": "https://github.com/bingjiang0611/scry/issues"
+    "url": "https://github.com/bingjiang0611/scry-turn-recorder/issues"
   },
-  "homepage": "https://github.com/bingjiang0611/scry/tree/main/packages/turn-recorder-cli#readme"
+  "homepage": "https://github.com/bingjiang0611/scry-turn-recorder/tree/main/packages/turn-recorder-cli#readme"
 }

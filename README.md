@@ -1,6 +1,6 @@
 # scry-turn-recorder
 
-`scry` 命令行工具与记录器的源码仓库。它在本地记录 AI 编码代理每一轮对话（turn）的事件、工具调用、改动和用量。发布的 npm 包是 `scry-turn-recorder`，包的说明见 [packages/turn-recorder-cli/README.md](packages/turn-recorder-cli/README.md)。
+`scry` 命令行工具与记录器的源码仓库。它在本地记录 AI 编码代理每一轮对话（turn）的事件、工具调用、改动和用量。`packages/turn-recorder-cli/` 里的包名是 `scry-turn-recorder`，目前未发布到公开 npm；实际发布仅通过 `npm run publish:cli:internal`（`scripts/publish-cli-internal.mjs`）发布到内部源（`@ali/scry-turn-recorder`，需维护者确认），本地也可通过 `npm run pack:cli` 生成 tarball。包的说明见 [packages/turn-recorder-cli/README.md](packages/turn-recorder-cli/README.md)。
 
 ## 来源
 
@@ -48,7 +48,7 @@ npm run check:recorder-boundary
 ```
 
 - `npm test`：运行全部测试。
-- `npm run check:cli-runtime`：运行 CLI 和记录器的测试，再构建、打包，并在临时目录里安装这个包做冒烟和消费方契约检查。CI 在 Node 20、22、24 上都跑这一项。
+- `npm run check:cli-runtime`：运行 CLI 和记录器的测试，再构建、打包，并在临时目录里安装这个包做冒烟和消费方契约检查。CI 在 PR/push 上跑 Ubuntu（Node 20/22/24），在 `push main` 和手动 `workflow_dispatch` 上额外跑 macOS（Node 22）。
 - `npm run check:recorder-boundary`：确认生产代码不 import 任何 npm 包，测试只用 `vitest`、`esbuild`。
 - `npm run build:cli`：构建到 `packages/turn-recorder-cli/dist`。
 - `npm run pack:cli`：构建并打出 tgz 包。
