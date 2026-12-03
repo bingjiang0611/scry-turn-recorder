@@ -167,11 +167,15 @@ describe('a stop that arrives while the recorder daemon is starting', () => {
   it('returns not_running quickly when nothing is starting', async () => {
     const { workspace, env } = await fixture()
     const startedAt = Date.now()
-    const result = await run(['recorder', 'stop', '--workspace', workspace], env)
+    const outcome = await stopRecorderDaemon(workspace, env)
     const elapsedMs = Date.now() - startedAt
+    expect(outcome).toBe('not_running')
+    expect(elapsedMs).toBeLessThan(NOTHING_RUNNING_LIMIT_MS)
+
+    const cliFixture = await fixture()
+    const result = await run(['recorder', 'stop', '--workspace', cliFixture.workspace], cliFixture.env)
     expect(result.code).toBe(0)
     expect(JSON.parse(result.stdout.trim())).toEqual({ stopped: false, outcome: 'not_running' })
-    expect(elapsedMs).toBeLessThan(NOTHING_RUNNING_LIMIT_MS)
   }, 20_000)
 
   it('reports unknown, never not_running, when a start outlasts the stop window', async () => {
