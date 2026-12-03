@@ -8,7 +8,7 @@
 
 ## 1. 源文件（40 个原件，41 个副本）
 
-副本目录 `src/core/turn-recorder/common/`，文件名不变。40 个里有 26 个与原件逐字节相同。
+副本目录 `src/core/turn-recorder/common/`，文件名不变。40 个里有 25 个与原件逐字节相同。
 
 | 原件 | 副本 | 原件 blob | 改动 |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@
 | `src/shared/turn-record-validate.ts` | `turn-record-validate.ts` | `363b775219` | 无 |
 | `src/shared/turn-record.ts` | `turn-record.ts` | `52f1da1da0` | 无 |
 | `src/shared/turn-repository-location.ts` | `turn-repository-location.ts` | `c96c64668c` | 注释 |
-| `src/shared/usage-dedupe.ts` | `usage-dedupe.ts` | `899d7b8924` | 无 |
+| `src/shared/usage-dedupe.ts` | `usage-dedupe.ts` | `899d7b8924` | 去掉开头空行 |
 | `src/shared/usage-identity.ts` | `usage-identity.ts` | `45519c1393` | 注释 |
 | `src/shared/workspace-selection-input.ts` | `workspace-selection-input.ts` | `73bdb57206` | 无 |
 | `src/shared/workspace-selection.ts` | `workspace-selection.ts` | `e65cfd23ee` | 无 |

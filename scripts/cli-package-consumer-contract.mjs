@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // What the known consumers of the published package rely on (trade-telemetry's uploader and hooks,
@@ -57,8 +57,9 @@ export function assertConsumerContract({ installRoot, installedRoot, packageName
   assert.equal(resolved.status, 0, `consumer deep imports must resolve: ${resolved.stderr}`)
   const view = JSON.parse(resolved.stdout)
   assert.equal(view.version, version, 'package.json must resolve by package name and carry the version')
-  assert.equal(view.entrypoint, join(installedRoot, 'dist', 'cli', 'scry.js'), 'the CLI entry point must stay at dist/cli/scry.js')
-  assert.equal(view.environmentModule, join(installedRoot, 'dist', 'core', 'turn-recorder', 'commit-environment.js'))
+  const canonicalInstalledRoot = realpathSync(installedRoot)
+  assert.equal(view.entrypoint, join(canonicalInstalledRoot, 'dist', 'cli', 'scry.js'), 'the CLI entry point must stay at dist/cli/scry.js')
+  assert.equal(view.environmentModule, join(canonicalInstalledRoot, 'dist', 'core', 'turn-recorder', 'commit-environment.js'))
   assert.equal(view.readerType, 'function', 'commit-environment.js must export recordUploadEnvironment')
   assert.deepEqual(view.missing, {}, 'a record with no saved environment returns the caller environment unchanged')
   assert.equal(view.uploadEnabled, '0', 'a saved upload opt-out must be readable through recordUploadEnvironment')

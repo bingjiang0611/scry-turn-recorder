@@ -1,6 +1,15 @@
 {
   "name": "scry-turn-recorder-workspace",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bingjiang0611/scry-turn-recorder.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bingjiang0611/scry-turn-recorder/issues"
+  },
+  "homepage": "https://github.com/bingjiang0611/scry-turn-recorder#readme",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -16,11 +25,11 @@
     "check:recorder-boundary": "node scripts/recorder-import-boundary.mjs --strict",
     "check:source-comments": "node scripts/check-source-comments.mjs",
     "smoke:cli-package": "node scripts/cli-package-smoke.mjs",
-    "publish:cli": "npm publish ./packages/turn-recorder-cli",
     "publish:cli:internal": "node scripts/publish-cli-internal.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.1",
+    "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "vitest": "3.2.7"
   }
