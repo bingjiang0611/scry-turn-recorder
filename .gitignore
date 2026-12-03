@@ -1,0 +1,5 @@
+node_modules/
+coverage/
+packages/turn-recorder-cli/dist/
+*.tgz
+.DS_Store

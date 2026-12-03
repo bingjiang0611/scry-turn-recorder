@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Recorder import boundary (strict)
+        run: npm run check:recorder-boundary
+      # 比对的是 PR 的基线。基线里还没有记录器源码时（导入历史的那一个 PR）没有可比的对象，跳过。
+      - name: Reject new prose comments
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          if git cat-file -e HEAD^1:src/cli 2>/dev/null; then
+            npm run check:source-comments -- --base HEAD^1
+          else
+            echo "Base has no recorder source yet; nothing to compare against."
+          fi
+      - name: Script tests
+        run: npx vitest run scripts --config vitest.recorder.config.ts
+
+  cli-compat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: CLI tests and clean tarball smoke
+        run: npm run check:cli-runtime

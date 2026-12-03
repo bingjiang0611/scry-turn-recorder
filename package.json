@@ -1,0 +1,27 @@
+{
+  "name": "scry-turn-recorder-workspace",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:cli": "rm -rf packages/turn-recorder-cli/dist && tsc -p tsconfig.recorder.json && chmod +x packages/turn-recorder-cli/dist/cli/scry.js",
+    "scry": "npm run build:cli --silent && node packages/turn-recorder-cli/dist/cli/scry.js",
+    "pack:cli": "npm run build:cli && npm pack ./packages/turn-recorder-cli",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "vitest run --config vitest.recorder.config.ts",
+    "check:cli-release": "npm run typecheck && npm run check:cli-runtime",
+    "check:cli-runtime": "vitest run src/cli src/core/turn-recorder --config vitest.recorder.config.ts && npm run build:cli && npm run smoke:cli-package",
+    "check:recorder-boundary": "node scripts/recorder-import-boundary.mjs --strict",
+    "check:source-comments": "node scripts/check-source-comments.mjs",
+    "smoke:cli-package": "node scripts/cli-package-smoke.mjs",
+    "publish:cli": "npm publish ./packages/turn-recorder-cli",
+    "publish:cli:internal": "node scripts/publish-cli-internal.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
