@@ -1,14 +1,20 @@
-import { mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, rmdir, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as io from './io'
 import { handleRecorderHook } from './recorder'
 import { listRecords } from './store'
 import { recordStoreIndexStats, scanRecords } from './store-index'
 import { commitNotificationStatus, drainCommitNotifications } from './store-notifications'
 import { configuredCommitHookFingerprint } from './commit-hook-process'
 import { requeueLostOutcome } from './commit-delivery-ledger'
+
+vi.mock('./io', async (original) => {
+  const actual = await original<typeof import('./io')>()
+  return { ...actual, listFiles: vi.fn(actual.listFiles) }
+})
 
 const roots: string[] = []
 const stops: Array<{ value: boolean }> = []
@@ -93,24 +99,30 @@ describe('record store scans under continuous commits', () => {
 
   it('defers a delivery pass instead of advancing from an unsettled list', async () => {
     const { dataRoot, env, capture } = await fixture()
-    const { stop, count } = committingWriter(dataRoot)
-    let busy = 0
-    try {
-      for (let attempt = 0; attempt < 10; attempt++) {
-        const before = await commitNotificationStatus(dataRoot, env)
-        const linesBefore = await deliveredLines(capture)
-        const drain = await drainCommitNotifications(dataRoot, env)
-        if (!drain.recordStoreBusy) continue
-        busy++
-        expect(drain).toMatchObject({ delivered: 0, truncated: false })
-        expect(await deliveredLines(capture)).toBe(linesBefore)
-        expect(await commitNotificationStatus(dataRoot, env)).toEqual(before)
-      }
-    } finally {
-      stop.value = true
+    const recordsDir = join(dataRoot, 'records')
+    const before = await commitNotificationStatus(dataRoot, env)
+    const linesBefore = await deliveredLines(capture)
+    const actualListFiles = vi.mocked(io.listFiles).getMockImplementation()!
+    let tick = Math.floor(Date.now() / 1000) + 10
+    const bumpDirectoryStamp = async () => {
+      const next = new Date(++tick * 1000)
+      await utimes(recordsDir, next, next)
     }
-    console.log(`churn iterations: ${count.value}; unstable: ${recordStoreIndexStats().unstable}`)
-    expect(busy).toBeGreaterThan(0)
+    vi.mocked(io.listFiles).mockImplementation(async (directory) => {
+      const files = await actualListFiles(directory)
+      if (directory === recordsDir) await bumpDirectoryStamp()
+      return files
+    })
+    let drain
+    try {
+      await bumpDirectoryStamp()
+      drain = await drainCommitNotifications(dataRoot, env)
+    } finally {
+      vi.mocked(io.listFiles).mockImplementation(actualListFiles)
+    }
+    expect(drain).toMatchObject({ delivered: 0, pending: 2, truncated: false, recordStoreBusy: true })
+    expect(await deliveredLines(capture)).toBe(linesBefore)
+    expect(await commitNotificationStatus(dataRoot, env)).toEqual(before)
 
     await drainCommitNotifications(dataRoot, env)
     const settled = await commitNotificationStatus(dataRoot, env)
