@@ -48,7 +48,7 @@ npm run check:recorder-boundary
 ```
 
 - `npm test`：运行全部测试。
-- `npm run check:cli-runtime`：运行 CLI 和记录器的测试，再构建、打包，并在临时目录里安装这个包做冒烟和消费方契约检查。CI 在 Ubuntu（Node 20/22/24）和 macOS（Node 22）上都跑这一项。
+- `npm run check:cli-runtime`：运行 CLI 和记录器的测试，再构建、打包，并在临时目录里安装这个包做冒烟和消费方契约检查。CI 在 PR/push 上跑 Ubuntu（Node 20/22/24），在 `push main` 和手动 `workflow_dispatch` 上额外跑 macOS（Node 22）。
 - `npm run check:recorder-boundary`：确认生产代码不 import 任何 npm 包，测试只用 `vitest`、`esbuild`。
 - `npm run build:cli`：构建到 `packages/turn-recorder-cli/dist`。
 - `npm run pack:cli`：构建并打出 tgz 包。
