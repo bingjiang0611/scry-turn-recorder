@@ -31,6 +31,8 @@ jobs:
         run: npm run typecheck
       - name: Recorder import boundary (strict)
         run: npm run check:recorder-boundary
+      - name: Reject internal domains
+        run: npm run check:internal-domains
       # 比对的是 PR 的基线。基线里还没有记录器源码时（导入历史的那一个 PR）没有可比的对象，跳过。
       - name: Reject new prose comments
         if: ${{ github.event_name == 'pull_request' }}
