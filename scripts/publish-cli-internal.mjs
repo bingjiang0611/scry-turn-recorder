@@ -54,12 +54,17 @@ export function internalManifest(manifest, { name = INTERNAL_PACKAGE, registry =
   return next
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 export function internalReadme(text, { name = INTERNAL_PACKAGE, publicName } = {}) {
-  let rewritten = text
-  for (const command of ['npm install -g', 'npm install --global']) {
-    rewritten = rewritten.replaceAll(`${command} ${publicName}`, `${command} ${name}`)
-  }
-  return rewritten
+  const escaped = escapeRegExp(publicName)
+  const pattern = new RegExp(
+    `(\\bnpm\\s+install\\s+(?:[^\`\\n;|&]*\\s)?(?:-g|--global)\\b[^\`\\n;|&]*?\\s)${escaped}(?=$|[\\s@\`'";|&。.)])`,
+    'g'
+  )
+  return text.replace(pattern, `$1${name}`)
 }
 
 export function assertBuildPresent(source = packageRoot) {

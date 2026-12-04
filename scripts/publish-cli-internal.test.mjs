@@ -11,6 +11,7 @@ import {
   internalManifest,
   internalReadme,
   main,
+  packageRoot,
   readVerifiedReceipt,
   stage,
   tarballChecksums,
@@ -105,6 +106,28 @@ describe('internal publish staging', () => {
     expect(text).toContain(`npm install -g ${INTERNAL_PACKAGE}@0.2.78`)
     expect(text).toContain('See scry-turn-recorder docs.')
     expect(text).toContain('# scry-turn-recorder')
+  })
+
+  it('rewrites install lines with flags before the package name, including the real package README', async () => {
+    const sample = [
+      '# scry-turn-recorder',
+      'Install with `npm install -g --prefix "$HOME/.local" scry-turn-recorder@0.2.98` to use scry-turn-recorder.',
+      'Or `npm install --global --no-audit scry-turn-recorder@0.2.98`.'
+    ].join('\n')
+    const rewrittenSample = internalReadme(sample, { name: INTERNAL_PACKAGE, publicName: 'scry-turn-recorder' })
+    expect(rewrittenSample).toContain(`\`npm install -g --prefix "$HOME/.local" ${INTERNAL_PACKAGE}@0.2.98\` to use scry-turn-recorder.`)
+    expect(rewrittenSample).toContain(`\`npm install --global --no-audit ${INTERNAL_PACKAGE}@0.2.98\`.`)
+    expect(rewrittenSample).toContain('# scry-turn-recorder')
+
+    const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'))
+    const realReadme = await readFile(join(packageRoot, 'README.md'), 'utf8')
+    const stagedReadme = internalReadme(realReadme, { name: INTERNAL_PACKAGE, publicName: manifest.name })
+    const installLines = stagedReadme.split('\n').filter(line => line.includes('npm install'))
+    expect(installLines.length).toBeGreaterThanOrEqual(2)
+    for (const line of installLines) {
+      expect(line).toContain(`${INTERNAL_PACKAGE}@`)
+      expect(line).not.toMatch(/(?<![/@\w-])scry-turn-recorder(?=@|\b)/)
+    }
   })
 
   it('stages exactly the shipped payload under the scoped identity', async () => {
