@@ -1,6 +1,6 @@
 # scry-turn-recorder
 
-`scry` 命令行工具与记录器的源码仓库。它在本地记录 AI 编码代理每一轮对话（turn）的事件、工具调用、改动和用量。`packages/turn-recorder-cli/` 里的包名是 `scry-turn-recorder`，目前未发布到公开 npm；实际发布仅通过 `npm run publish:cli:internal`（`scripts/publish-cli-internal.mjs`）发布到内部源（`@ali/scry-turn-recorder`，需维护者确认），本地也可通过 `npm run pack:cli` 生成 tarball。包的说明见 [packages/turn-recorder-cli/README.md](packages/turn-recorder-cli/README.md)。
+`scry` 命令行工具与记录器的源码仓库。它在本地记录 AI 编码代理每一轮对话（turn）的事件、工具调用、改动和用量。`packages/turn-recorder-cli/` 里的包名是 `scry-turn-recorder`，目前未发布到公开 npm；实际发布仅通过 `npm run publish:cli:internal`（`scripts/publish-cli-internal.mjs`）发布到内部源（`@ali/scry-turn-recorder`，需维护者确认并在本机设置环境变量 `SCRY_INTERNAL_REGISTRY`，仓库不内置具体地址），本地也可通过 `npm run pack:cli` 生成 tarball。包的说明见 [packages/turn-recorder-cli/README.md](packages/turn-recorder-cli/README.md)。
 
 ## 来源
 
