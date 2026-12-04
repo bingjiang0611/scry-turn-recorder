@@ -23,6 +23,7 @@
     "check:cli-release": "npm run typecheck && npm run check:cli-runtime",
     "check:cli-runtime": "vitest run src/cli src/core/turn-recorder --config vitest.recorder.config.ts && npm run build:cli && npm run smoke:cli-package",
     "check:recorder-boundary": "node scripts/recorder-import-boundary.mjs --strict",
+    "check:internal-domains": "node scripts/check-internal-domains.mjs",
     "check:source-comments": "node scripts/check-source-comments.mjs",
     "smoke:cli-package": "node scripts/cli-package-smoke.mjs",
     "publish:cli:internal": "node scripts/publish-cli-internal.mjs"

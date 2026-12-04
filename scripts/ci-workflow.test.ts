@@ -131,4 +131,12 @@ describe('CI workflow contracts', () => {
     const steps = parseSteps(macos)
     expect(stepByName(steps, 'CLI tests and clean tarball smoke').run).toBe('npm run check:cli-runtime')
   })
+
+  it('runs the internal domain guard on every check job', () => {
+    const steps = parseSteps(jobBlock(workflowSource(), 'check'))
+    const guard = stepByName(steps, 'Reject internal domains')
+    expect(guard.run).toBe('npm run check:internal-domains')
+    expect(guard.if).toBeUndefined()
+    expect(guard.continueOnError).toBeUndefined()
+  })
 })
