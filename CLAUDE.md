@@ -6,7 +6,7 @@
 
 - **不重发已发布版本**：任何已经发布过的版本号都不得重发。
 - **绝不以 `0.2.98` 发布**：独立拆仓后包内布局已从 `dist/main`、`dist/shared` 变为 `dist/core/turn-recorder/common`。`packages/turn-recorder-cli/package.json` 的版本必须在第一次产品改动时升至 `0.2.99`（或更高未发布版本）。
-- **唯一发布入口**：发布只走 `scripts/publish-cli-internal.mjs`（`npm run publish:cli:internal`）。脚本默认 dry-run；实际 `--publish` 或 `--promote` 必须先由维护者确认并核对精确 tarball SHA-256。禁止直接向公开 npm 执行 `npm publish`，也不得在未获维护者明确同意时发版或移动 dist-tag。
+- **唯一发布入口**：发布只走 `scripts/publish-cli-internal.mjs`（`npm run publish:cli:internal`），内部源地址由发布者在本机通过环境变量 `SCRY_INTERNAL_REGISTRY` 提供，仓库内不得写入具体内部地址。脚本默认 dry-run；实际 `--publish` 或 `--promote` 必须先由维护者确认并核对精确 tarball SHA-256。禁止直接向公开 npm 执行 `npm publish`，也不得在未获维护者明确同意时发版或移动 dist-tag。
 
 ## Git 与协作
 
