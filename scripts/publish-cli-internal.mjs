@@ -9,12 +9,16 @@
  * does that step the same way every time, refuses to publish a stale build, and requires
  * the exact tarball checksum to match the verified candidate package before publishing.
  *
- *   node scripts/publish-cli-internal.mjs                                           # dry run: stage, pack, print digests
- *   node scripts/publish-cli-internal.mjs --pack-out /path/to/candidate.tgz         # dry run and keep the exact candidate tarball
- *   node scripts/publish-cli-internal.mjs --publish --tag next --tarball candidate.tgz \
- *     --expected-sha256 <hex>                                                       # verify exact candidate tarball, publish under next, read back
- *   node scripts/publish-cli-internal.mjs --promote --tarball candidate.tgz \
- *     --expected-sha256 <hex>                                                       # move a published version's latest tag to it
+ *   SCRY_INTERNAL_REGISTRY=<url> node scripts/publish-cli-internal.mjs               # dry run: stage, pack, print digests
+ *   SCRY_INTERNAL_REGISTRY=<url> node scripts/publish-cli-internal.mjs \
+ *     --pack-out /path/to/candidate.tgz                                             # dry run and keep the exact candidate tarball
+ *   SCRY_INTERNAL_REGISTRY=<url> node scripts/publish-cli-internal.mjs \
+ *     --publish --tag next --tarball candidate.tgz --expected-sha256 <hex>          # verify exact candidate tarball, publish under next, read back
+ *   SCRY_INTERNAL_REGISTRY=<url> node scripts/publish-cli-internal.mjs \
+ *     --promote --tarball candidate.tgz --expected-sha256 <hex>                     # move a published version's latest tag to it
+ *
+ * The internal registry URL is never hardcoded in this repository; set `SCRY_INTERNAL_REGISTRY`
+ * (or pass `--registry <url>`) locally before running the script.
  *
  * The dry run is the default because publishing is an external write. `--publish` requires an
  * explicit `--tag next`; promotion to `latest` is a separate `--promote` step, because a
@@ -31,19 +35,29 @@ import { fileURLToPath } from 'node:url'
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 export const packageRoot = join(repoRoot, 'packages', 'turn-recorder-cli')
 export const INTERNAL_PACKAGE = '@ali/scry-turn-recorder'
-export const INTERNAL_REGISTRY = 'https://registry.anpm.alibaba-inc.com/'
+export const INTERNAL_REGISTRY_ENV = 'SCRY_INTERNAL_REGISTRY'
 export const SHIPPED = ['dist', 'integrations', 'docs', 'README.md']
+
+export function resolveInternalRegistry(explicitRegistry, env = process.env) {
+  const candidate = explicitRegistry ?? env?.[INTERNAL_REGISTRY_ENV]
+  const trimmed = typeof candidate === 'string' ? candidate.trim() : ''
+  if (!trimmed) {
+    throw new Error(`missing internal npm registry: set ${INTERNAL_REGISTRY_ENV} (or pass --registry <url>); no default registry is configured`)
+  }
+  return trimmed
+}
 
 const SHA1_PATTERN = /^[0-9a-f]{40}$/i
 const SHA256_PATTERN = /^[0-9a-f]{64}$/i
 const INTEGRITY_PATTERN = /^sha512-[A-Za-z0-9+/]+=*$/
 
-export function internalManifest(manifest, { name = INTERNAL_PACKAGE, registry = INTERNAL_REGISTRY } = {}) {
+export function internalManifest(manifest, { name = INTERNAL_PACKAGE, registry, env = process.env } = {}) {
+  const resolvedRegistry = resolveInternalRegistry(registry, env)
   const next = structuredClone(manifest)
   next.name = name
   // Record the registry in the published manifest, so publishing the staged copy again
   // cannot silently land on whichever registry the machine happens to be configured for.
-  next.publishConfig = { ...(next.publishConfig ?? {}), registry }
+  next.publishConfig = { ...(next.publishConfig ?? {}), registry: resolvedRegistry }
   // The lifecycle hook runs `check:cli-release`; the staged copy is published with
   // --ignore-scripts (its `--prefix ../..` would not resolve there). Keeping the hook
   // would advertise a gate that never runs.
@@ -78,7 +92,7 @@ export function assertBuildPresent(source = packageRoot) {
 export async function stage(source, target, options = {}) {
   const manifest = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
   const name = options.name ?? INTERNAL_PACKAGE
-  const registry = options.registry ?? INTERNAL_REGISTRY
+  const registry = resolveInternalRegistry(options.registry, options.env)
   for (const entry of SHIPPED) await cp(join(source, entry), join(target, entry), { recursive: true })
   const staged = internalManifest(manifest, { name, registry })
   await writeFile(join(target, 'package.json'), `${JSON.stringify(staged, null, 2)}\n`)
@@ -216,7 +230,7 @@ function requireValue(argv, index, flagName) {
   return value
 }
 
-export function parse(argv) {
+export function parse(argv, env = process.env) {
   const options = {
     publish: false,
     force: false,
@@ -224,7 +238,7 @@ export function parse(argv) {
     keep: false,
     packageRoot,
     name: INTERNAL_PACKAGE,
-    registry: INTERNAL_REGISTRY,
+    registry: undefined,
     tarball: undefined,
     packOut: undefined,
     expectedShasum: undefined,
@@ -276,6 +290,7 @@ export function parse(argv) {
   } else if (options.promote && options.tag !== undefined) {
     throw new Error('--promote always targets latest; do not pass --tag')
   }
+  options.registry = resolveInternalRegistry(options.registry, env)
   return options
 }
 
@@ -308,7 +323,7 @@ async function resolveExpectedChecksums(options) {
 
 export async function main(argv = process.argv.slice(2), deps = {}) {
   const runNpm = deps.runNpm ?? defaultNpm
-  const options = parse(argv)
+  const options = parse(argv, deps.env ?? process.env)
   const target = await mkdtemp(join(tmpdir(), 'scry-cli-internal-'))
   try {
     let staged
