@@ -20,6 +20,7 @@
     "pack:cli": "npm run build:cli && npm pack ./packages/turn-recorder-cli",
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "test": "vitest run --config vitest.recorder.config.ts",
+  "test:shell": "sh scripts/setup-scry-workspace.test.sh",
     "check:cli-release": "npm run typecheck && npm run check:cli-runtime",
     "check:cli-runtime": "vitest run src/cli src/core/turn-recorder --config vitest.recorder.config.ts && npm run build:cli && npm run smoke:cli-package",
     "check:recorder-boundary": "node scripts/recorder-import-boundary.mjs --strict",

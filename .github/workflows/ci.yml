@@ -44,6 +44,8 @@ jobs:
           fi
       - name: Script tests
         run: npx vitest run scripts --config vitest.recorder.config.ts
+      - name: Workspace setup shell test
+        run: npm run test:shell
       - name: Build recorder CLI
         run: npm run build:cli
       - name: Package unpublished recorder with source provenance

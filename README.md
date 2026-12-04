@@ -52,3 +52,8 @@ npm run check:recorder-boundary
 - `npm run check:recorder-boundary`：确认生产代码不 import 任何 npm 包，测试只用 `vitest`、`esbuild`。
 - `npm run build:cli`：构建到 `packages/turn-recorder-cli/dist`。
 - `npm run pack:cli`：构建并打出 tgz 包。
+- `npm run test:shell`：在临时目录里跑 `scripts/setup-scry-workspace.test.sh`，验证工作区初始化脚本的参数与退出码透传。
+
+## 工作区初始化脚本
+
+`scripts/setup-scry-workspace.sh [工作区]` 安装（或复用）`scry-turn-recorder` 包，并在目标工作区执行 `scry init`。查找顺序依次是 `SCRY_CLI_PATH`、`PATH` 里的 `scry`、`~/.local/bin/scry`，都没有时才用 `npm install -g --prefix "$HOME/.local" scry-turn-recorder@latest` 装到用户目录。`SCRY_PROVIDERS` 会透传为 `init --providers`。这个脚本原本是 scry 仓库的安装入口，现在随记录器一起搬过来。
